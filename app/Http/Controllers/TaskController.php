@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Status;
+use App\Models\Tag;
 use App\Models\Task;
 use App\Http\Requests\CreateTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
+use Illuminate\Http\Request;
 
 class TaskController extends Controller
 {
@@ -12,16 +15,26 @@ class TaskController extends Controller
 
     public function __construct()
     {
-        $this->middleware('auth');
+
         $this->tasks = app('task.service');
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        return auth()->user()
+        $tasks = $request->user()
             ->tasks()
             ->with('status', 'tags')
             ->get();
+
+        return view('tasks.index', compact('tasks'));
+    }
+
+    public function create()
+    {
+        $statuses = Status::all();
+        $tags = Tag::all();
+
+        return view('tasks.create', compact('statuses', 'tags'));
     }
 
     public function store(CreateTaskRequest $request)
@@ -29,10 +42,18 @@ class TaskController extends Controller
         return $this->tasks->createForUser(auth()->user(), $request->validated());
     }
 
-    public function update(UpdateTaskRequest $request, Task $task)
+    public function edit(Task $task)
     {
         $this->authorize('update', $task);
 
+        $statuses = Status::all();
+        $tags = Tag::all();
+
+        return view('tasks.edit', compact('task', 'statuses', 'tags'));
+    }
+
+    public function update(UpdateTaskRequest $request, Task $task)
+    {
         return $this->tasks->update($task, $request->validated());
     }
 
@@ -47,8 +68,6 @@ class TaskController extends Controller
 
     public function toggle(Task $task)
     {
-        $this->authorize('update', $task);
-
         return $this->tasks->toggleStatus($task);
     }
 }

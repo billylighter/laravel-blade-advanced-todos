@@ -13,11 +13,14 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/tasks', [TaskController::class, 'index']);
-    Route::post('/tasks', [TaskController::class, 'store']);
-    Route::put('/tasks/{task}', [TaskController::class, 'update']);
-    Route::delete('/tasks/{task}', [TaskController::class, 'destroy']);
-    Route::patch('/tasks/{task}/toggle', [TaskController::class, 'toggle']);
+
+    Route::get('/dashboard/tasks', [TaskController::class, 'index'])->name('tasks.index');
+    Route::get('/dashboard/tasks/create', [TaskController::class, 'create'])->name('tasks.create');
+    Route::post('/dashboard/tasks', [TaskController::class, 'store'])->name('tasks.store');
+    Route::get('/dashboard/tasks/{task}/edit', [TaskController::class, 'edit'])->name('tasks.edit');
+    Route::put('/dashboard/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
+    Route::delete('/dashboard/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+    Route::patch('/dashboard/tasks/{task}/toggle', [TaskController::class, 'toggle'])->name('tasks.toggle');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
