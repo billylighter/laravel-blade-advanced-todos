@@ -15,7 +15,6 @@ class TaskController extends Controller
 
     public function __construct()
     {
-
         $this->tasks = app('task.service');
     }
 
@@ -39,7 +38,12 @@ class TaskController extends Controller
 
     public function store(CreateTaskRequest $request)
     {
-        return $this->tasks->createForUser(auth()->user(), $request->validated());
+        $data = $request->validated();
+        $data['user_id'] = auth()->id();
+
+        $task = $this->tasks->create($data);
+
+        return redirect()->route('tasks.index')->with('success', 'Task created successfully!');
     }
 
     public function edit(Task $task)
@@ -54,7 +58,11 @@ class TaskController extends Controller
 
     public function update(UpdateTaskRequest $request, Task $task)
     {
-        return $this->tasks->update($task, $request->validated());
+        $this->authorize('update', $task);
+
+        $this->tasks->update($task, $request->validated());
+
+        return redirect()->route('tasks.index')->with('success', 'Task updated successfully!');
     }
 
     public function destroy(Task $task)
@@ -63,11 +71,15 @@ class TaskController extends Controller
 
         $this->tasks->delete($task);
 
-        return response()->noContent();
+        return redirect()->route('tasks.index')->with('success', 'Task deleted successfully!');
     }
 
     public function toggle(Task $task)
     {
-        return $this->tasks->toggleStatus($task);
+        $this->authorize('update', $task);
+
+        $this->tasks->toggleStatus($task);
+
+        return redirect()->route('tasks.index')->with('success', 'Task status updated!');
     }
 }

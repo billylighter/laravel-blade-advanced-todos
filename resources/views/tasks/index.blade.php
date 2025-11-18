@@ -16,10 +16,11 @@
                         <h3 class="text-lg font-semibold text-gray-800">{{ $task->title }}</h3>
                         <p class="text-gray-600">{{ $task->description }}</p>
                         <div class="mt-1 flex space-x-2">
-                            <span class="text-sm px-2 py-1 rounded {{ $task->status->name === 'done' ? 'bg-green-200 text-green-800' : ($task->status->name === 'in_progress' ? 'bg-yellow-200 text-yellow-800' : 'bg-gray-200 text-gray-800') }}">
-                                {{ $task->status->name }}
-                            </span>
+                <span class="text-sm px-2 py-1 rounded {{ $task->status->name === 'done' ? 'bg-green-200 text-green-800' : ($task->status->name === 'in_progress' ? 'bg-yellow-200 text-yellow-800' : 'bg-gray-200 text-gray-800') }}">
+                    {{ $task->status->name }}
+                </span>
 
+                            {{-- Теги --}}
                             @foreach($task->tags as $tag)
                                 <span class="text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded">{{ $tag->name }}</span>
                             @endforeach

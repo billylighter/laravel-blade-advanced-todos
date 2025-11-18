@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Status;
+use App\Models\Tag;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -17,7 +18,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
 
         $user = User::factory()->create([
             'name' => 'Test User',
@@ -26,7 +26,11 @@ class DatabaseSeeder extends Seeder
         ]);
 
         Status::factory()->count(4)->create();
+        Tag::factory()->count(6)->create();
 
-        Task::factory()->for($user)->count(20)->create();
+        Task::factory()->for($user)->count(20)->create()->each(function ($task) {
+            $tags = Tag::inRandomOrder()->take(rand(2, 4))->pluck('id');
+            $task->tags()->attach($tags);
+        });
     }
 }

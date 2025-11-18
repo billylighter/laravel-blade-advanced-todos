@@ -11,8 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Task extends Model
 {
     use hasFactory;
-
-    protected $fillable = ['title', 'description', 'status_id'];
+    protected $fillable = ['title', 'description', 'status_id', 'user_id'];
 
     public function user() : BelongsTo
     {
