@@ -20,13 +20,16 @@ class TaskController extends Controller
 
     public function index(Request $request)
     {
+        $perPage = $request->query('perPage', 10);
+
         $tasks = $request->user()
             ->tasks()
             ->with('status', 'tags')
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate($perPage)
+            ->withQueryString();
 
-        return view('tasks.index', compact('tasks'));
+        return view('tasks.index', compact('tasks', 'perPage'));
     }
 
     public function create()
