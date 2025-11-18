@@ -23,6 +23,7 @@ class TaskController extends Controller
         $tasks = $request->user()
             ->tasks()
             ->with('status', 'tags')
+            ->orderBy('created_at', 'desc')
             ->get();
 
         return view('tasks.index', compact('tasks'));
@@ -41,7 +42,7 @@ class TaskController extends Controller
         $data = $request->validated();
         $data['user_id'] = auth()->id();
 
-        $task = $this->tasks->create($data);
+        $task = $this->tasks->create(auth()->user(), $data);
 
         return redirect()->route('tasks.index')->with('success', 'Task created successfully!');
     }
